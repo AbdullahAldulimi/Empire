@@ -1,1 +1,77 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090a0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>EMPIRE — Build your legacy</title>
+<style>
+html,body{margin:0;background:#090a0c;color-scheme:dark}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#empire{background:#090a0c;color:#f5f4f1;font-family:-apple-system,BlinkMacSystemFont,sans-serif;border-radius:16px;overflow:hidden;max-width:480px;margin:auto;--gold:#d5b477;--muted:#85888f}
+#empire *{box-sizing:border-box}
+#empire button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#empire header{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid #232427}
+#empire .brand{font-family:Georgia,serif;font-size:25px;letter-spacing:5px;color:var(--gold)}
+#empire small{font-size:10px;letter-spacing:1.8px;color:var(--muted)}
+#empire main{padding:18px;min-height:490px;padding-bottom:24px}
+#empire .muted{color:var(--muted);font-size:12px}
+#empire h2{font-size:24px;margin:6px 0 18px;font-weight:500}
+#empire h3{font-size:15px;font-weight:600;margin:0 0 14px}
+#empire .card{border:1px solid #2b2b2e;background:#111215;border-radius:12px;padding:16px;margin-bottom:12px}
+#empire .value{font-size:35px;letter-spacing:-1.5px;margin:7px 0;font-weight:600}
+#empire .green{color:#56c69b;font-size:12px}
+#empire .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#empire .grid .card{padding:13px}
+#empire .number{font-size:20px;margin-top:8px}
+#empire .gold{background:#d5b477;border:0;border-radius:8px;color:#15120d;padding:12px 15px;font-weight:600}
+#empire .secondary{background:#1b1c20;color:#dedede;border:1px solid #303136;border-radius:8px;padding:9px 12px;font-size:12px}
+#empire .line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#empire .item{padding:13px 0;border-bottom:1px solid #25262a}
+#empire .item:last-child{border:0}
+#empire nav{display:flex;justify-content:space-around;background:#101114;border-top:1px solid #29292b;padding:12px 4px}
+#empire nav button{background:none;border:none;color:#85888f;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px;padding:3px;min-width:48px}
+#empire nav button.active{color:var(--gold)}
+#empire svg{display:block}
+#empire .tag{background:#183127;color:#63cba0;font-size:10px;padding:5px 8px;border-radius:4px}
+#empire .progress{height:5px;border-radius:4px;background:#2b2b30;margin-top:14px;overflow:hidden}
+#empire .progress span{display:block;height:100%;background:var(--gold)}
+#empire button:focus-visible{outline:2px solid #d5b477;outline-offset:3px}
+</style></head><body>
+<div id="empire">
+<header><div><div class="brand">♛ EMPIRE</div><small>BUILD YOUR LEGACY</small></div><div style="text-align:right"><small>CEO LEVEL</small><div style="color:#d5b477;font-size:20px" id="level">01</div></div></header>
+<main id="screen"></main>
+<nav id="nav" aria-label="Game navigation"></nav>
+<noscript>Enable JavaScript in your browser to play EMPIRE.</noscript>
+<script>
+(()=>{
+const root=document.getElementById('empire');
+const screen=root.querySelector('#screen');
+let s={cash:10000,day:1,businesses:[],history:[10000],page:'Home'};
+const catalog=[{name:'Coffee shop',type:'Hospitality',cost:2500,income:180,expense:75},{name:'Online store',type:'Retail',cost:1200,income:95,expense:35},{name:'Delivery company',type:'Logistics',cost:6000,income:420,expense:220},{name:'Software studio',type:'Technology',cost:8000,income:550,expense:230}];
+const paths={Home:'M3 10L12 3L21 10V21H15V14H9V21H3Z',Business:'M4 21V5H15V21M15 11H21V21M8 9H11M8 13H11M8 17H11',Market:'M3 19L9 12L14 16L21 6M15 6H21V12',Bank:'M2 8L12 3L22 8ZM5 11V19M12 11V19M19 11V19M2 22H22',More:'M4 12H5M11 12H13M19 12H20'};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const profit=()=>s.businesses.reduce((a,b)=>a+b.income-b.expense,0);
+const worth=()=>s.cash+s.businesses.reduce((a,b)=>a+b.cost,0);
+function chart(){
+let a=s.history.length>1?s.history:[s.history[0],s.history[0]];
+let min=Math.min(...a)*.97,max=Math.max(...a)*1.03;
+let p=a.map((v,i)=>`${i*310/(a.length-1)},${90-(v-min)/(max-min)*75}`).join(' ');
+return `<svg viewBox="0 0 310 112" width="100%" aria-label="Net worth history"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#d5b477" stop-opacity=".22"/><stop offset="1" stop-color="#d5b477" stop-opacity="0"/></linearGradient></defs>${[20,50,80].map(y=>`<path d="M0 ${y}H310" stroke="#25262a" stroke-dasharray="3 5"/>`).join('')}<polygon points="0,100 ${p} 310,100" fill="url(#area)"/><polyline points="${p}" fill="none" stroke="#d5b477" stroke-width="2"/><text x="0" y="111" fill="#85888f" font-size="9">DAY 1</text><text x="310" y="111" text-anchor="end" fill="#85888f" font-size="9">DAY ${s.day}</text></svg>`;
+}
+function render(){
+root.querySelector('#level').textContent=String(1+Math.floor(s.businesses.length/2)).padStart(2,'0');
+root.querySelector('#nav').innerHTML=Object.keys(paths).map(n=>`<button data-page="${n}" class="${s.page===n?'active':''}" ${s.page===n?'aria-current="page"':''}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>${n}</button>`).join('');
+if(s.page==='Home'){
+screen.innerHTML=`<div class="line"><div><small>YOUR HEADQUARTERS</small><h2>Welcome, CEO.</h2></div><span class="tag">DAY ${s.day}</span></div><div class="card"><div class="line"><span class="muted">TOTAL NET WORTH</span><span style="color:#d5b477">↗</span></div><div class="value">${money(worth())}</div><div class="green">+${money(profit())} daily profit</div><div style="margin-top:20px">${chart()}</div></div><div class="grid"><div class="card"><span class="muted">Available cash</span><div class="number">${money(s.cash)}</div></div><div class="card"><span class="muted">Your companies</span><div class="number">${String(s.businesses.length).padStart(2,'0')}</div></div></div><div class="card"><h3>Your next move</h3><p class="muted" style="line-height:1.6">${s.businesses.length?'Expand your portfolio or advance time to collect your business earnings.':'Every empire starts somewhere. Launch your first company and begin generating income.'}</p><button class="gold" data-page="Business" style="width:100%">${s.businesses.length?'Manage businesses':'Start a business'} →</button></div><div class="card"><div class="line"><div><small>FIRST MILESTONE</small><div style="margin-top:6px">Reach $100,000</div></div><span style="color:#d5b477">${Math.min(100,Math.floor(worth()/1000))}%</span></div><div class="progress"><span style="width:${Math.min(100,worth()/1000)}%"></span></div></div><button class="secondary" data-action="advance" style="width:100%">Advance one day ▷</button>`;
+}else if(s.page==='Business'){
+screen.innerHTML=`<small>PORTFOLIO MANAGEMENT</small><h2>Your businesses</h2><div class="card"><div class="muted">Daily net profit</div><div class="value">${money(profit())}</div>${s.businesses.length?s.businesses.map(b=>`<div class="line item"><div>${b.name}<div class="muted">${b.type}</div></div><span class="green">+${money(b.income-b.expense)}/day</span></div>`).join(''):'<p class="muted">You have no companies yet.</p>'}</div><h3>Business opportunities</h3>${catalog.map((b,i)=>`<div class="card"><div class="line"><div><h3 style="margin-bottom:5px">${b.name}</h3><div class="muted">${b.type}</div></div><span class="green">+${money(b.income-b.expense)}/day</span></div><div class="line" style="margin-top:18px"><strong>${money(b.cost)}</strong><button class="gold" data-buy="${i}" ${s.cash<b.cost?'disabled style="opacity:.35"':''}>Launch</button></div></div>`).join('')}`;
+}else if(s.page==='Market'){
+screen.innerHTML=`<small>ECONOMIC INTELLIGENCE</small><h2>Market overview</h2><div class="card"><h3>Your economic activity</h3>${chart()}</div><div class="card"><h3>Industry performance</h3>${catalog.map(b=>`<div class="item line"><span>${b.type}</span><span class="green">${Math.round((b.income-b.expense)/b.cost*1000)/10}% daily base return</span></div>`).join('')}</div><p class="muted">Prototype economy: fixed business income and costs. Market fluctuations are not yet implemented.</p>`;
+}else if(s.page==='Bank'){
+screen.innerHTML=`<small>EMPIRE FINANCIAL</small><h2>Banking</h2><div class="card" style="background:linear-gradient(135deg,#252117,#111215)"><small>OPERATING ACCOUNT</small><div class="value">${money(s.cash)}</div><div class="muted">Available balance</div></div><div class="card"><h3>Daily cash flow</h3><div class="line item">Revenue <span class="green">${money(s.businesses.reduce((a,b)=>a+b.income,0))}</span></div><div class="line item">Expenses <span>${money(s.businesses.reduce((a,b)=>a+b.expense,0))}</span></div><div class="line item">Net income <span class="green">${money(profit())}</span></div></div><button class="gold" data-action="advance" style="width:100%">Advance one day</button>`;
+}else{
+screen.innerHTML=`<small>YOUR PROFILE</small><h2>CEO Headquarters</h2><div class="card"><h3>Game statistics</h3><div class="line item">Days played <span>${s.day}</span></div><div class="line item">Companies <span>${s.businesses.length}</span></div><div class="line item">Net worth <span>${money(worth())}</span></div></div><div class="card"><h3>Game settings</h3><p class="muted">All currency and businesses are fictional. Progress is held in this preview session.</p><button class="secondary" data-action="reset">Restart game</button></div>`;
+}
+}
+root.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.page)s.page=b.dataset.page;if(b.dataset.buy!==undefined){let c=catalog[Number(b.dataset.buy)];if(s.cash>=c.cost){s.cash-=c.cost;s.businesses.push({...c});}}if(b.dataset.action==='advance'){s.cash+=profit();s.day++;s.history.push(worth());}if(b.dataset.action==='reset'){s={cash:10000,day:1,businesses:[],history:[10000],page:'Home'};}render();});
+render();
+})();
+</script></div></body></html>
